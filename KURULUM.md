@@ -76,7 +76,7 @@ Liste yalnızca yöneticiye görünür; hastaların hiçbiri başka birinin adı
 
 ## Çalışma saatleri
 - Esra Ünlü: 30 dakikalık randevular, 11:00–17:30 (son randevu 17:00–17:30)
-- Kiraz Yıldırım (cilt bakımı): 1 saatlik randevular, aralarda 15 dakika mola: 13:00–14:00, 14:15–15:15, 15:30–16:30, 16:45–17:45
+- Kiraz Yıldırım (cilt bakımı): 1 saatlik randevular, aralarda 15 dakika mola: 13:00–14:00, 14:15–15:15, 15:30–16:30 (günde 3 randevu)
 - Bugünden itibaren 1 ay açık, pazartesi–cumartesi, pazar kapalı.
 
 Bu saatleri değiştirmek için `index.html` ve `admin.html` içindeki `CLINICS` bölümünü düzenleyin (dakika cinsinden: 660 = 11:00, 780 = 13:00, 1050 = 17:30, 1080 = 18:00; `dur` randevu süresi, `gap` aradaki mola).

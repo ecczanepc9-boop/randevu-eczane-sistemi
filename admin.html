@@ -313,11 +313,11 @@ const app = configured ? initializeApp(firebaseConfig) : null;
 const db = configured ? getFirestore(app) : null;
 
 // Hizmetler: Esra Ünlü 11:00–17:30 arası 30 dk (son randevu 17:00);
-// Kiraz Yıldırım cilt bakımı 13:00'ten itibaren 1 saat, aralarda 15 dk mola: 13:00, 14:15, 15:30, 16:45 (son bitiş 17:45)
+// Kiraz Yıldırım cilt bakımı 13:00'ten itibaren 1 saat, aralarda 15 dk mola: 13:00, 14:15, 15:30 (son bitiş 16:30)
 // start/end: dakika (660 = 11:00, 780 = 13:00, 1080 = 18:00), dur: randevu süresi, gap: randevular arası mola
 const CLINICS = [
   { id: "esra", ad: "Esra Ünlü ile randevu", uzman: "Esra Ünlü", alt: "Görüşme randevusu · 30 dakika", start: 660, end: 1050, dur: 30 },
-  { id: "kiraz", ad: "Cilt bakımı randevusu", uzman: "Kiraz Yıldırım", alt: "Güzellik uzmanı Kiraz Yıldırım · 1 saat", start: 780, end: 1080, dur: 60, gap: 15 }
+  { id: "kiraz", ad: "Cilt bakımı randevusu", uzman: "Kiraz Yıldırım", alt: "Güzellik uzmanı Kiraz Yıldırım · 1 saat", start: 780, end: 990, dur: 60, gap: 15 }
 ];
 const cOf = id => CLINICS.find(x => x.id === id) || CLINICS[0];
 
