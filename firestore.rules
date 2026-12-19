@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // >>> Yönetici e-posta adreslerini buraya yazın (Firebase Authentication'da oluşturduğunuz hesaplar)
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in ['YONETICI@ORNEK.COM'];
+    }
+
+    // Dolu saatler: herkes görür (yalnızca tür, tarih, saat; isim yok), yalnızca yönetici yazar
+    match /slots/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Randevu talepleri: herkes yeni talep oluşturabilir, kendi talebini numarasıyla okuyabilir;
+    // listeyi görmek, onaylamak ve silmek yalnızca yöneticiye açık
+    match /requests/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['c','clinicAd','uzman','date','time','end','slotId','ad','tel','not','status','at'])
+        && request.resource.data.status == 'bekliyor'
+        && request.resource.data.c in ['esra','kiraz']
+        && request.resource.data.ad is string && request.resource.data.ad.size() > 1 && request.resource.data.ad.size() <= 80
+        && request.resource.data.tel is string && request.resource.data.tel.size() <= 20
+        && request.resource.data.not is string && request.resource.data.not.size() <= 300
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && request.resource.data.time is string && request.resource.data.time.size() == 5
+        && request.resource.data.at == request.time;
+      allow get: if true;
+      allow list, update, delete: if isAdmin();
+    }
+
+    // Onaylı randevular ve hasta listesi: yalnızca yönetici
+    match /appts/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /patients/{id} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

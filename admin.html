@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Randevu yönetici</title>
+<meta name="theme-color" content="#0b7a72">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="admin.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Randevu Yönetici">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;--bg:light-dark(#f4f8f8,#0c1716);--card:light-dark(#fff,#13221f);--ink:light-dark(#10302d,#e3f1ee);--mute:light-dark(#5b706d,#93aaa6);--line:light-dark(#d6e3e1,#25403b);--pri:#0b7a72;--pri2:light-dark(#e1f3f1,#123a35);--acc:#e8513f;--off:light-dark(#eceff0,#1b2a28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+header{background:var(--pri);color:#fff;padding:28px 0 64px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(30px,5vw,44px);font-weight:700}
+header p{margin:6px 0 0;opacity:.9}
+.hours{display:flex;gap:8px;flex-wrap:wrap}
+.hours span{background:rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px}
+#mode{font-size:13px;margin-top:10px;opacity:.85}
+#viewbtn{margin-top:10px;background:#fff;color:var(--pri);border:0;border-radius:999px;min-height:40px;padding:0 16px;font-weight:700}
+#viewbtn[hidden]{display:none}
+
+
+main{margin-top:-40px;padding-bottom:48px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.step{margin-bottom:22px}
+.step:last-child{margin-bottom:0}
+.step h2{font-size:18px;display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.step h2 b{width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;min-height:44px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.doc{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;min-height:44px}
+.doc i{width:40px;height:40px;border-radius:50%;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-style:normal;font-weight:700;flex:none}
+.doc small{display:block;color:var(--mute)}
+.doc[aria-pressed=true]{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;flex:1}
+.dayrow{display:flex;gap:6px;align-items:center}
+.arw{flex:none;width:36px;height:72px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:20px;color:var(--pri)}
+@media(max-width:600px){.arw{display:none}}
+.day.sat small:first-child{color:var(--acc)}
+.day.sat[aria-pressed=true] small:first-child{color:#fff}
+.day{flex:none;scroll-snap-align:start;width:78px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 4px;text-align:center;line-height:1.2}
+.day b{display:block;font-size:22px}
+.day small{color:var(--mute);font-size:13px}
+.day[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.day[aria-pressed=true] small{color:#fff}
+.day:disabled{background:var(--off);color:var(--mute);cursor:not-allowed;opacity:.7}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.slot{border:1px solid var(--pri);color:var(--pri);background:var(--card);border-radius:10px;min-height:46px;font-weight:600;font-size:16px}
+.slot[aria-pressed=true]{background:var(--pri);color:#fff}
+.slot:disabled{border-color:var(--line);background:var(--off);color:var(--mute);cursor:not-allowed;text-decoration:line-through}
+.slot.mine:disabled{text-decoration:none;border-color:var(--acc);color:var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid var(--pri)}
+.legend .t::before{background:var(--off);border-color:var(--line)}
+.legend .m::before{border-color:var(--acc)}
+.hint{color:var(--mute);font-size:15px}
+.sample{font-size:13px;color:var(--mute);margin:0 0 12px}
+
+
+aside{display:grid;gap:18px;position:sticky;top:14px}
+@media(max-width:860px){aside{position:static}}
+.sum{background:var(--pri2);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:15px}
+.sum div{display:flex;justify-content:space-between;gap:10px}
+.sum span{color:var(--mute)}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,textarea,select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+textarea{resize:vertical;min-height:70px}
+.btn{width:100%;margin-top:14px;background:var(--acc);color:#fff;border:0;border-radius:10px;min-height:48px;font-weight:700;font-size:16px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.info{font-size:14px;color:var(--mute);margin:10px 0 0}
+#msg{font-size:14px;margin-top:10px;min-height:1em}
+#msg.err{color:var(--acc)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.list li{border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:space-between;align-items:center}
+.list li.bekliyor{border-left-color:#d79a1c}.list li.red{border-left-color:var(--mute);opacity:.8}
+.list strong{display:block}
+.list small{color:var(--mute);display:block}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--pri2);color:var(--pri)}
+.badge.w{background:light-dark(#fdf1d8,#3a2d0f);color:light-dark(#8a5a00,#f2c35b)}
+.badge.r{background:var(--off);color:var(--mute)}
+.ghost{border:1px solid var(--line);background:transparent;border-radius:8px;min-height:40px;padding:0 12px;color:var(--acc);font-weight:600;flex:none}
+.wa{display:flex;align-items:center;justify-content:center;margin-top:10px;background:#1fa855;color:#fff;border-radius:10px;min-height:48px;font-weight:700;text-decoration:none}
+#watext{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--off);border-radius:10px;padding:10px 12px;margin:10px 0 4px}
+#wabox[hidden],.wa[hidden]{display:none}
+.go{border:0;background:var(--pri);color:#fff;border-radius:8px;min-height:40px;padding:0 14px;font-weight:600;flex:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+a.go{display:inline-flex;align-items:center;text-decoration:none}
+.wa2{background:#1fa855}
+
+
+#admin{margin-top:18px}
+#admin[hidden]{display:none}
+.ahead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.ahead h2{font-size:22px}
+.lock{font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tab{border:0;background:none;padding:10px 14px;min-height:44px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent}
+.tab[aria-selected=true]{color:var(--pri);border-bottom-color:var(--pri)}
+.tab b{background:var(--acc);color:#fff;border-radius:999px;font-size:12px;padding:1px 8px;margin-left:6px}
+.pane[hidden]{display:none}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tools input{max-width:320px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.debt td.n{color:var(--acc);font-weight:600}
+.small{font-size:13px;color:var(--mute)}
+.linkb{border:0;background:none;color:var(--pri);font-weight:600;min-height:36px;padding:0 6px}
+
+/* ---- ayrı uygulama ekleri ---- */
+.ok-box{background:var(--pri2);border-radius:12px;padding:14px;margin-top:12px}
+.ok-box h3{font-size:17px;margin-bottom:6px}
+.hidden{display:none!important}
+.login{max-width:420px;margin:40px auto}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.qrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.qr{border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;background:var(--card)}
+.qr .code{display:inline-block;background:#fff;padding:10px;border-radius:10px;margin:10px 0}
+.qr code{display:block;font-size:13px;overflow-wrap:anywhere;color:var(--mute)}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 12px}
+.white{background:#fff;color:var(--pri);border:0;border-radius:999px;min-height:40px;padding:0 16px;font-weight:700}
+ol.steps{padding-left:20px;margin:8px 0 0}ol.steps li{margin:4px 0}
+
+</style>
+<style>main{margin-top:-40px}</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Randevu al</h1>
+      <div id="mode" hidden></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a id="viewbtn" class="white hidden" href="./" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:10px">Hasta görünümünü aç</a>
+        <button type="button" class="white hidden" id="logout" style="margin-top:10px">Çıkış yap</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Giriş -->
+  <form class="card login" id="login" novalidate>
+    <h2 style="font-size:22px;margin-bottom:6px">Yönetici girişi</h2>
+    <p class="small" style="margin:0 0 6px">Bu bölüm yalnızca yöneticiler içindir.</p>
+    <label for="em">E-posta</label><input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Şifre</label><input id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn" id="lbtn">Giriş yap</button>
+    <div id="lmsg" role="status" class="small" style="margin-top:10px"></div>
+  </form>
+
+  <div id="panel" class="hidden">
+  <div class="grid">
+    <section class="card">
+      <div class="step"><h2><b>1</b>Randevu türü</h2><div class="docs" id="clinics"></div></div>
+      <div class="step"><h2><b>2</b>Gün</h2><p class="hint" id="week" style="margin:-4px 0 10px"></p>
+        <div class="dayrow"><button type="button" class="arw" id="prev" aria-label="Önceki günler">‹</button><div class="days" id="days"></div><button type="button" class="arw" id="next" aria-label="Sonraki günler">›</button></div></div>
+      <div class="step"><h2><b>3</b>Saat</h2><div class="slots" id="slots"></div>
+        <div class="legend"><span>Boş</span><span class="t">Dolu / geçmiş</span></div>
+      </div>
+    </section>
+    <aside>
+      <form class="card" id="addf" novalidate>
+        <h2 style="font-size:20px;margin-bottom:12px">Manuel randevu ekle</h2>
+        <div class="sum" id="sum"></div>
+        <label for="a_ad">Hasta</label>
+        <input id="a_ad" list="plist" placeholder="Listeden seçin veya yazın"><datalist id="plist"></datalist>
+        <label for="a_tel">Telefon</label>
+        <input id="a_tel" type="tel" inputmode="tel" placeholder="İsteğe bağlı">
+        <label for="a_not">Not (isteğe bağlı)</label>
+        <textarea id="a_not"></textarea>
+        <button class="btn" id="a_ok" disabled>Randevuyu ekle</button>
+        <p class="info">Yönetici olarak eklediğiniz randevu onay beklemeden oluşur.</p>
+        <div id="amsg" role="status" style="font-size:14px;margin-top:10px"></div>
+      </form>
+    </aside>
+  </div>
+
+  <section class="card" id="admin">
+    <div class="ahead"><h2>Yönetici paneli</h2><span class="lock">Bu bölümü yalnızca yöneticiler görür.</span></div>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab" role="tab" data-tab="req" aria-selected="true">Bekleyen talepler<b id="reqn" class="hidden">0</b></button>
+      <button type="button" class="tab" role="tab" data-tab="hat" aria-selected="false">Hatırlatmalar<b id="hatn" class="hidden">0</b></button>
+      <button type="button" class="tab" role="tab" data-tab="app" aria-selected="false">Randevular</button>
+      <button type="button" class="tab" role="tab" data-tab="pat" aria-selected="false">Hastalar</button>
+      <button type="button" class="tab" role="tab" data-tab="qr" aria-selected="false">Uygulama ve bağlantılar</button>
+    </div>
+    <div id="msg" role="status" style="margin:-4px 0 10px"></div>
+    <div class="pane" id="p-req"><ul class="list" id="reqs"></ul></div>
+
+    <div class="pane hidden" id="p-hat">
+      <p class="small" style="margin-top:0" id="hatinfo"></p>
+      <ul class="list" id="hats"></ul>
+    </div>
+
+    <div class="pane hidden" id="p-app"><ul class="list" id="apps"></ul></div>
+
+    <div class="pane hidden" id="p-pat">
+      <div class="tools">
+        <input id="q" type="search" placeholder="Ad, soyad veya TC ara" aria-label="Hasta ara">
+        <button type="button" class="linkb" id="tcbtn">TC numaralarını göster</button>
+        <label class="linkb" style="margin:0;display:inline-flex;align-items:center;cursor:pointer">Excel'den hasta yükle<input type="file" id="xls" accept=".xlsx,.xls,.csv" hidden></label>
+        <span class="small" id="pcount"></span>
+      </div>
+      <div class="scroll"><table class="stack"><thead><tr><th>Ad</th><th>Soyad</th><th>TC Kimlik No</th><th>Veresiye borç</th><th>Emanet borç</th></tr></thead><tbody id="pats"></tbody></table></div>
+    </div>
+
+    <div class="pane hidden" id="p-qr">
+      <div class="qrs">
+        <div class="qr">
+          <h3>Yönetici uygulamasını telefona yükle</h3>
+          <div class="code" id="qr-admin"></div>
+          <code id="u-admin"></code>
+          <button type="button" class="btn hidden" id="install">Bu cihaza yükle</button>
+          <ol class="steps small" style="text-align:left">
+            <li>QR kodu telefonun kamerasıyla okutun.</li>
+            <li><b>Android (Chrome):</b> menü ⋮ → "Uygulamayı yükle" / "Ana ekrana ekle".</li>
+            <li><b>iPhone (Safari):</b> Paylaş ⬆ → "Ana Ekrana Ekle".</li>
+            <li>Uygulamayı açıp yönetici e-posta ve şifrenizle giriş yapın.</li>
+          </ol>
+        </div>
+        <div class="qr">
+          <h3>Hasta randevu bağlantısı</h3>
+          <div class="code" id="qr-hasta"></div>
+          <code id="u-hasta"></code>
+          <button type="button" class="btn" id="copyh" style="background:var(--pri)">Bağlantıyı kopyala</button>
+          <p class="small">Bu bağlantıyı WhatsApp karşılama mesajınıza ekleyin. QR kodu yazdırıp girişe asabilirsiniz. Hastalar üyelik olmadan randevu talebi gönderir.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { collection, doc, onSnapshot, query, where, updateDoc, deleteDoc, runTransaction, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+// ================= AYARLAR (kurulumda yalnızca bu bölümü düzenleyin) =================
+// ============================================================
+//  AYARLAR — Kurulumda yalnızca bu dosyayı düzenlemeniz yeterli
+// ============================================================
+
+// 1) Firebase konsolu > Proje ayarları > "Uygulamalarınız" > Web uygulaması
+//    bölümündeki firebaseConfig değerlerini buraya yapıştırın.
+const firebaseConfig = {
+  apiKey: "BURAYA_YAPISTIRIN",
+  authDomain: "BURAYA_YAPISTIRIN",
+  projectId: "BURAYA_YAPISTIRIN",
+  storageBucket: "BURAYA_YAPISTIRIN",
+  messagingSenderId: "BURAYA_YAPISTIRIN",
+  appId: "BURAYA_YAPISTIRIN"
+};
+
+// 2) İşletmenin WhatsApp numarası (ülke koduyla, yalnızca rakam)
+const WHATSAPP = "905539615336";
+
+// 3) Sayfa başlığında görünecek işletme adı
+const ISLETME = "Randevu al";
+// ===================================================================================
+
+
+const configured = !String(firebaseConfig.apiKey).startsWith("BURAYA");
+const app = configured ? initializeApp(firebaseConfig) : null;
+const db = configured ? getFirestore(app) : null;
+
+// Hizmetler: Esra Ünlü 11:00–17:30 arası 30 dk (son randevu 17:00); Kiraz Yıldırım 2 saatlik bloklar 11–13, 13–15, 15–17
+const CLINICS = [
+  { id: "esra", ad: "Esra Ünlü ile randevu", uzman: "Esra Ünlü", alt: "Görüşme randevusu · 30 dakika", start: 660, end: 1050, dur: 30 },
+  { id: "kiraz", ad: "Cilt bakımı randevusu", uzman: "Kiraz Yıldırım", alt: "Güzellik uzmanı Kiraz Yıldırım · 2 saat", start: 660, end: 1080, dur: 120 }
+];
+const cOf = id => CLINICS.find(x => x.id === id) || CLINICS[0];
+
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const fmt = s => parse(s).toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
+const hm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const up = s => String(s || "").toLocaleUpperCase("tr-TR").replace(/\s+/g, " ").trim();
+
+const times = c => { const o = []; for (let m = c.start; m + c.dur <= c.end; m += c.dur) o.push(hm(m)); return o; };
+const endOf = (t, c) => { const [h, m] = t.split(":").map(Number); return hm(h * 60 + m + c.dur); };
+const slotId = (cid, d, t) => cid + "_" + d + "_" + t.replace(":", "");
+
+// 1 aylık takvim: bugünden bir ay sonrasına kadar, pazartesi–cumartesi (pazar kapalı)
+function days() {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  const last = new Date(d); last.setMonth(last.getMonth() + 1);
+  const out = []; while (d <= last) { if (d.getDay() !== 0) out.push(ymd(d)); d.setDate(d.getDate() + 1); } return out;
+}
+function isPast(d, t) {
+  const n = new Date(); if (d !== ymd(n)) return d < ymd(n);
+  const [h, m] = t.split(":").map(Number); return h * 60 + m <= n.getHours() * 60 + n.getMinutes();
+}
+const dayOver = (d, c) => { const t = times(c); return isPast(d, t[t.length - 1]); };
+
+const waNum = t => { t = String(t || "").replace(/\D/g, ""); if (t.length === 11 && t[0] === "0") return "9" + t; if (t.length === 10) return "90" + t; if (t.length === 12 && t.startsWith("90")) return t; return ""; };
+
+
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+let deferred = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; $("install").classList.remove("hidden"); });
+$("install").onclick = async () => { if (!deferred) return; deferred.prompt(); deferred = null; $("install").classList.add("hidden"); };
+
+let reqs = [], appts = [], patients = [], showTc = false, subs = [];
+const msg = (t, err) => { $("msg").textContent = t; $("msg").className = err ? "err" : ""; if (t && !err) setTimeout(() => { if ($("msg").textContent === t) $("msg").textContent = ""; }, 5000); };
+const today = () => ymd(new Date());
+const money = n => Number(n || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
+
+/* ---------- giriş ---------- */
+if (!configured) { $("lmsg").textContent = "Kurulum tamamlanmadı: dosyadaki AYARLAR bölümüne Firebase bilgilerini girin (KURULUM.md, 4. adım)."; $("lbtn").disabled = true; }
+const auth = configured ? getAuth(app) : null;
+$("login").addEventListener("submit", async e => {
+  e.preventDefault(); $("lmsg").textContent = "Giriş yapılıyor…";
+  try { await signInWithEmailAndPassword(auth, $("em").value.trim(), $("pw").value); $("pw").value = ""; }
+  catch { $("lmsg").textContent = "E-posta veya şifre hatalı."; }
+});
+$("logout").onclick = () => signOut(auth);
+if (auth) onAuthStateChanged(auth, u => {
+  subs.forEach(f => f()); subs = [];
+  $("login").classList.toggle("hidden", !!u); $("panel").classList.toggle("hidden", !u); $("logout").classList.toggle("hidden", !u);
+  $("mode").textContent = u ? "Yönetici olarak görüntülüyorsunuz · " + u.email : "Yönetici girişi gerekli.";
+  $("viewbtn").classList.toggle("hidden", !u);
+  if (u) start();
+});
+const denied = () => { msg("Bu hesabın yönetici yetkisi yok. Kurulum rehberindeki 'yönetici e-postası' adımını kontrol edin.", true); };
+
+function start() {
+  subs.push(onSnapshot(query(collection(db, "requests"), where("status", "==", "bekliyor")), s => { reqs = s.docs.map(d => ({ id: d.id, ...d.data() })); renderReqs(); }, denied));
+  subs.push(onSnapshot(query(collection(db, "appts"), where("date", ">=", today())), s => { appts = s.docs.map(d => ({ ...d.data(), slotId: d.id })); renderApps(); renderHats(); renderReqs(); renderSlots(); }, denied));
+  subs.push(onSnapshot(collection(db, "patients"), s => { patients = s.docs.map(d => d.data()); renderPats(); renderReqs(); }, denied));
+  renderGrid(); renderQr();
+}
+
+/* ---------- talepler ---------- */
+const patNames = () => new Set(patients.filter(p => p.ad || p.soyad).map(p => up(p.ad + " " + p.soyad)));
+function renderReqs() {
+  const names = patNames(), rows = reqs.filter(r => r.date >= today()).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  $("reqn").textContent = rows.length; $("reqn").classList.toggle("hidden", !rows.length);
+  $("reqs").innerHTML = rows.length ? rows.map(r => {
+    const busy = appts.some(a => a.slotId === r.slotId), known = names.has(up(r.ad)), n = waNum(r.tel);
+    return `<li class="bekliyor"><div><strong>${esc(r.ad)} <span class="badge ${known ? "" : "w"}">${known ? "Kayıtlı hasta" : "Listede yok"}</span></strong><small>${esc(fmt(r.date))} · ${esc(r.time)} – ${esc(r.end)} · ${esc(r.clinicAd)}</small><small>Tel: ${esc(r.tel)}${r.not ? " · Not: " + esc(r.not) : ""}</small>${busy ? `<small style="color:var(--acc)">Bu saat başka bir randevuyla dolu.</small>` : ""}</div><div class="acts"><button type="button" class="go" data-ap="${esc(r.id)}" ${busy ? "disabled" : ""}>Onayla</button><button type="button" class="ghost" data-rj="${esc(r.id)}">Reddet</button>${n ? `<a class="ghost" style="display:inline-flex;align-items:center;text-decoration:none;color:#1fa855" target="_blank" rel="noopener" href="https://wa.me/${n}">WhatsApp</a>` : ""}</div></li>`;
+  }).join("") : `<li class="small" style="border:0;padding:0">Bekleyen talep yok.</li>`;
+}
+async function approve(id) {
+  const r = reqs.find(x => x.id === id); if (!r) return;
+  try {
+    const ok = await runTransaction(db, async tx => {
+      const sref = doc(db, "slots", r.slotId), s = await tx.get(sref);
+      if (s.exists()) { tx.update(doc(db, "requests", id), { status: "reddedildi", neden: "Saat dolu" }); return false; }
+      tx.set(sref, { c: r.c, d: r.date, t: r.time });
+      const { status, at, ...rr } = r;
+      tx.set(doc(db, "appts", r.slotId), { ...rr, reqId: id, kaynak: "talep", onay: serverTimestamp() });
+      tx.update(doc(db, "requests", id), { status: "onaylandı" });
+      return true;
+    });
+    msg(ok ? `${r.ad} için randevu onaylandı.` : "Saat dolu olduğu için talep reddedildi.", !ok);
+    const n = waNum(r.tel);
+    if (ok && n) { const t = `Merhaba ${r.ad}, ${fmt(r.date)} saat ${r.time} için ${r.clinicAd.toLocaleLowerCase("tr-TR")} talebiniz onaylandı. Görüşmek üzere.`; showWaLink(n, t, "Onay mesajını WhatsApp'tan gönder"); }
+  } catch { msg("Onaylanamadı, tekrar deneyin.", true); }
+}
+function showWaLink(n, t, label) {
+  $("msg").innerHTML = ""; const a = document.createElement("a"); a.className = "go wa2"; a.target = "_blank"; a.rel = "noopener";
+  a.href = "https://wa.me/" + n + "?text=" + encodeURIComponent(t); a.textContent = label; a.style.display = "inline-flex"; a.style.padding = "10px 14px";
+  $("msg").append(a);
+}
+async function reject(id) { try { await updateDoc(doc(db, "requests", id), { status: "reddedildi" }); msg("Talep reddedildi."); } catch { msg("Reddedilemedi.", true); } }
+
+/* ---------- hatırlatmalar: her gün 12:00'den itibaren ertesi günün (cumartesi günü pazartesinin) randevuları ---------- */
+function remindDay() { const d = new Date(); d.setDate(d.getDate() + 1); if (d.getDay() === 0) d.setDate(d.getDate() + 1); return ymd(d); }
+function remindText(a) {
+  const tm = new Date(); tm.setDate(tm.getDate() + 1); const gun = a.date === ymd(tm) ? "yarın" : fmt(a.date) + " günü";
+  return `Merhaba ${a.ad}, ${gun} saat ${a.time} için ${a.uzman} ile ${a.c === "kiraz" ? "cilt bakımı " : ""}randevunuz bulunmaktadır. Randevunuza katılacak mısınız? Lütfen EVET veya HAYIR yazarak yanıtlayın.`;
+}
+function renderHats() {
+  const day = remindDay(), list = appts.filter(a => a.date === day).sort((a, b) => a.time.localeCompare(b.time));
+  const noon = new Date().getHours() >= 12, left = list.filter(a => !a.hatirlatma && waNum(a.tel)).length;
+  $("hatn").textContent = left; $("hatn").classList.toggle("hidden", !(noon && left));
+  $("hatinfo").textContent = `${fmt(day)} randevuları · ${list.length} randevu, ${left} hatırlatma gönderilmedi. ` + (noon ? "Saat 12:00 geçti, hatırlatmaları gönderebilirsiniz." : "Hatırlatmalar her gün saat 12:00'de gönderilir.");
+  $("hats").innerHTML = list.length ? list.map(a => {
+    const n = waNum(a.tel), k = a.katilim;
+    const badge = k === "evet" ? `<span class="badge">Katılacak</span>` : k === "hayir" ? `<span class="badge r">Katılmayacak</span>` : a.hatirlatma ? `<span class="badge w">Mesaj gönderildi, yanıt bekleniyor</span>` : `<span class="badge r">Gönderilmedi</span>`;
+    return `<li class="${a.hatirlatma ? "" : "bekliyor"}"><div><strong>${esc(a.time)} – ${esc(a.end)} · ${esc(a.ad)}</strong><small>${esc(a.clinicAd)}${a.tel ? " · " + esc(a.tel) : ""}</small>${badge}</div><div class="acts">${n ? `<a class="go wa2" data-hr="${esc(a.slotId)}" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(remindText(a))}">${a.hatirlatma ? "Tekrar gönder" : "WhatsApp'ta hatırlat"}</a>` : `<span class="small">Telefon yok</span>`}<button type="button" class="ghost" style="color:var(--pri)" data-kt="${esc(a.slotId)}|evet">Katılacak</button><button type="button" class="ghost" data-kt="${esc(a.slotId)}|hayir">Gelmeyecek</button></div></li>`;
+  }).join("") : `<li class="small" style="border:0;padding:0">Bu gün için randevu yok.</li>`;
+}
+async function markAppt(sid, data) { try { await updateDoc(doc(db, "appts", sid), data); } catch { msg("Kaydedilemedi.", true); } }
+
+/* ---------- randevular ---------- */
+function renderApps() {
+  const list = [...appts].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  $("apps").innerHTML = list.length ? list.map(a => `<li><div><strong>${esc(fmt(a.date))} · ${esc(a.time)} – ${esc(a.end)}</strong><small>${esc(a.ad)}${a.tel ? " · " + esc(a.tel) : ""} · ${esc(a.clinicAd)}</small><span class="badge ${a.kaynak === "manuel" ? "w" : ""}">${a.kaynak === "manuel" ? "Manuel eklendi" : "Talepten onaylandı"}</span>${a.katilim === "evet" ? ` <span class="badge">Katılacak</span>` : a.katilim === "hayir" ? ` <span class="badge r">Katılmayacak</span>` : ""}</div><button type="button" class="ghost" data-ca="${esc(a.slotId)}">İptal et</button></li>`).join("") : `<li class="small" style="border:0;padding:0">Yaklaşan randevu yok.</li>`;
+}
+async function cancelAppt(sid, btn) {
+  if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = "Emin misiniz?"; setTimeout(() => { if (btn.isConnected) { btn.dataset.sure = ""; btn.textContent = "İptal et"; } }, 3000); return; }
+  const a = appts.find(x => x.slotId === sid);
+  try {
+    const b = writeBatch(db); b.delete(doc(db, "slots", sid)); b.delete(doc(db, "appts", sid));
+    if (a?.reqId) b.update(doc(db, "requests", a.reqId), { status: "iptal" });
+    await b.commit(); msg("Randevu iptal edildi.");
+  } catch { msg("İptal edilemedi.", true); }
+}
+
+/* ---------- manuel randevu ekle: Claude'daki ekranla aynı tür / gün / saat seçimi ---------- */
+const st = { c: "esra", d: null, t: null };
+const clin = () => cOf(st.c);
+const taken = () => new Set(appts.map(a => a.slotId));
+function renderClinics() {
+  $("clinics").innerHTML = CLINICS.map(c => `<button type="button" class="doc" data-c="${c.id}" aria-pressed="${c.id === st.c}"><i>${c.uzman.split(" ").map(w => w[0]).join("")}</i><span><strong>${c.ad}</strong><small>${c.alt}</small></span></button>`).join("");
+}
+function renderDays() {
+  const c = clin(), ds = days();
+  if (!ds.includes(st.d) || dayOver(st.d, c)) st.d = ds.find(s => !dayOver(s, c)) || ds[0];
+  const f = o => parse(o).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+  $("week").textContent = `${f(ds[0])} – ${f(ds[ds.length - 1])} arası açık · Pazar günleri kapalı`;
+  $("days").innerHTML = ds.map(s => { const p = parse(s); return `<button type="button" class="day${p.getDay() === 6 ? " sat" : ""}" data-d="${s}" aria-pressed="${s === st.d}" ${dayOver(s, c) ? "disabled" : ""}><small>${p.toLocaleDateString("tr-TR", { weekday: "short" })}</small><b>${p.getDate()}</b><small>${p.toLocaleDateString("tr-TR", { month: "short" })}</small></button>`; }).join("");
+}
+function renderSlots() {
+  if (!st.d) renderDays();
+  const c = clin();
+  $("slots").innerHTML = times(c).map(t => {
+    const id = slotId(c.id, st.d, t), who = appts.find(a => a.slotId === id), dis = !!who || isPast(st.d, t);
+    if (dis && st.t === t) st.t = null;
+    return `<button type="button" class="slot" data-t="${t}" ${dis ? "disabled" : ""} aria-pressed="${st.t === t}" title="${who ? esc(who.ad) : ""}" aria-label="${t} – ${endOf(t, c)}${who ? " dolu: " + esc(who.ad) : isPast(st.d, t) ? " geçmiş" : " boş"}">${c.dur > 30 ? t + " – " + endOf(t, c) : t}</button>`;
+  }).join("");
+  renderSum();
+}
+function renderSum() {
+  const c = clin();
+  const rows = [["Randevu", c.ad], ["Uzman", c.uzman], ["Tarih", st.d ? fmt(st.d) : "—"], ["Saat", st.t ? st.t + " – " + endOf(st.t, c) : "Seçilmedi"]];
+  $("sum").innerHTML = rows.map(([a, b]) => `<div><span>${a}</span><strong>${esc(b)}</strong></div>`).join("");
+  $("a_ok").disabled = !st.t;
+}
+const renderGrid = () => { renderClinics(); renderDays(); renderSlots(); };
+const amsg = (t, err) => { $("amsg").textContent = t; $("amsg").style.color = err ? "var(--acc)" : ""; };
+$("prev").onclick = () => $("days").scrollBy({ left: -$("days").clientWidth * .8, behavior: "smooth" });
+$("next").onclick = () => $("days").scrollBy({ left: $("days").clientWidth * .8, behavior: "smooth" });
+$("addf").addEventListener("submit", async e => {
+  e.preventDefault();
+  const c = clin(), d = st.d, t = st.t, ad = $("a_ad").value.trim();
+  if (!t) return amsg("Lütfen boş bir saat seçin.", true);
+  if (ad.length < 2) return amsg("Lütfen hasta adını girin.", true);
+  const sid = slotId(c.id, d, t);
+  const rec = { c: c.id, clinicAd: c.ad, uzman: c.uzman, date: d, time: t, end: endOf(t, c), slotId: sid, ad, tel: $("a_tel").value.trim(), not: $("a_not").value.trim(), kaynak: "manuel" };
+  $("a_ok").disabled = true; amsg("Kaydediliyor…");
+  try {
+    await runTransaction(db, async tx => {
+      const sref = doc(db, "slots", sid); if ((await tx.get(sref)).exists()) throw new Error("dolu");
+      tx.set(sref, { c: c.id, d, t }); tx.set(doc(db, "appts", sid), { ...rec, onay: serverTimestamp() });
+    });
+    amsg(`Randevu eklendi: ${ad}, ${fmt(d)} ${t}.`); st.t = null; $("a_ad").value = ""; $("a_tel").value = ""; $("a_not").value = ""; renderSlots();
+  } catch (e) { amsg(e.message === "dolu" ? "Bu saat dolu, lütfen başka bir saat seçin." : "Randevu eklenemedi, tekrar deneyin.", true); renderSum(); }
+});
+
+/* ---------- hastalar ---------- */
+const maskTc = t => { t = String(t || ""); return !t ? "—" : showTc ? t : t.slice(0, 3) + "*****" + t.slice(-3); };
+function renderPats() {
+  const q = up($("q").value), list = patients.filter(p => !q || up(p.ad + " " + p.soyad + " " + p.tc).includes(q))
+    .sort((a, b) => up(a.ad + a.soyad).localeCompare(up(b.ad + b.soyad), "tr"));
+  $("pcount").textContent = `${list.length} / ${patients.length} hasta`;
+  $("pats").innerHTML = list.map(p => `<tr class="${(p.veresiye || p.emanet) ? "debt" : ""}"><td>${esc(p.ad) || "—"}</td><td>${esc(p.soyad) || "—"}</td><td>${esc(maskTc(p.tc))}</td><td class="n">${money(p.veresiye)}</td><td class="n">${money(p.emanet)}</td></tr>`).join("");
+  $("plist").innerHTML = patients.filter(p => p.ad || p.soyad).map(p => `<option value="${esc((p.ad + " " + p.soyad).trim())}">`).join("");
+}
+$("q").addEventListener("input", renderPats);
+$("tcbtn").onclick = () => { showTc = !showTc; $("tcbtn").textContent = showTc ? "TC numaralarını gizle" : "TC numaralarını göster"; renderPats(); };
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); }); }
+$("xls").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; msg("Dosya okunuyor…");
+  try {
+    if (!window.XLSX) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+    const wb = XLSX.read(await f.arrayBuffer()), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+    const col = (r, test) => { const k = Object.keys(r).find(k => test(up(k))); return k ? r[k] : ""; };
+    const list = rows.map(r => ({
+      ad: String(col(r, k => k.includes("AD") && !k.includes("SOYAD"))).trim(),
+      soyad: String(col(r, k => k.includes("SOYAD"))).trim(),
+      tc: String(col(r, k => k.includes("TC") || k.includes("KİMLİK"))).trim(),
+      veresiye: Number(col(r, k => k.includes("VERESİYE"))) || 0,
+      emanet: Number(col(r, k => k.includes("EMANET"))) || 0
+    })).filter(p => p.ad || p.soyad || p.tc);
+    for (let i = 0; i < list.length; i += 400) {
+      const b = writeBatch(db);
+      list.slice(i, i + 400).forEach((p, j) => b.set(doc(db, "patients", p.tc || ("p" + (i + j))), p));
+      await b.commit();
+    }
+    msg(`${list.length} hasta yüklendi.`);
+  } catch { msg("Dosya okunamadı veya yüklenemedi.", true); }
+  e.target.value = "";
+};
+
+/* ---------- QR ve bağlantılar ---------- */
+function renderQr() {
+  const base = location.href.replace(/[#?].*$/, "").replace(/[^/]*$/, "");
+  const ua = base + "admin.html", uh = base;
+  $("u-admin").textContent = ua; $("u-hasta").textContent = uh;
+  $("qr-admin").innerHTML = ""; $("qr-hasta").innerHTML = "";
+  if (window.QRCode) { new QRCode($("qr-admin"), { text: ua, width: 180, height: 180 }); new QRCode($("qr-hasta"), { text: uh, width: 180, height: 180 }); }
+  $("copyh").onclick = async () => { try { await navigator.clipboard.writeText(uh); $("copyh").textContent = "Kopyalandı"; } catch { $("copyh").textContent = "Kopyalanamadı"; } };
+}
+
+/* ---------- olaylar ---------- */
+document.addEventListener("click", e => {
+  const ah = e.target.closest("a[data-hr]"); if (ah) { markAppt(ah.dataset.hr, { hatirlatma: Date.now() }); return; }
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.c) { st.c = d.c; st.t = null; renderGrid(); }
+  else if (d.d) { st.d = d.d; st.t = null; renderDays(); renderSlots(); }
+  else if (d.t) { st.t = d.t; amsg(""); renderSlots(); if (innerWidth < 860) $("addf").scrollIntoView({ behavior: "smooth" }); }
+  else if (d.ap) { b.disabled = true; approve(d.ap); }
+  else if (d.rj) { b.disabled = true; reject(d.rj); }
+  else if (d.ca) cancelAppt(d.ca, b);
+  else if (d.kt) { const [i, v] = d.kt.split("|"); const a = appts.find(x => x.slotId === i); markAppt(i, { katilim: a?.katilim === v ? null : v }); }
+  else if (d.tab) { document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === b)); document.querySelectorAll(".pane").forEach(p => p.classList.toggle("hidden", p.id !== "p-" + d.tab)); }
+});
+setInterval(() => { renderHats(); renderDays(); renderSlots(); }, 60000);
+
+</script>
+</body>
+</html>
