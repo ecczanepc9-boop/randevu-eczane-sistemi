@@ -259,7 +259,8 @@ const waNum = t => { t = String(t || "").replace(/\D/g, ""); if (t.length === 11
 
 document.title = ISLETME; $("title").textContent = ISLETME;
 const st = { c: "esra", d: null, t: null };
-let taken = {}, unsub = null, sending = false;
+let taken = {}, unsub = null, sending = false, closed = new Set();
+const off = (d, c) => dayOver(d, c) || closed.has(d);
 const clin = () => cOf(st.c);
 const LS = "randevu-talepler";
 const myIds = () => { try { return JSON.parse(localStorage.getItem(LS)) || []; } catch { return []; } };
@@ -270,13 +271,14 @@ function renderClinics() {
 }
 function renderDays() {
   const c = clin(), ds = days();
-  if (!ds.includes(st.d) || dayOver(st.d, c)) st.d = ds.find(s => !dayOver(s, c)) || ds[0];
+  if (!ds.includes(st.d) || off(st.d, c)) st.d = ds.find(s => !off(s, c)) || ds[0];
   const f = o => parse(o).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
   $("week").textContent = `${f(ds[0])} – ${f(ds[ds.length - 1])} arası açık · Pazar günleri kapalı`;
-  $("days").innerHTML = ds.map(s => { const p = parse(s); return `<button type="button" class="day${p.getDay() === 6 ? " sat" : ""}" data-d="${s}" aria-pressed="${s === st.d}" ${dayOver(s, c) ? "disabled" : ""}><small>${p.toLocaleDateString("tr-TR", { weekday: "short" })}</small><b>${p.getDate()}</b><small>${p.toLocaleDateString("tr-TR", { month: "short" })}</small></button>`; }).join("");
+  $("days").innerHTML = ds.map(s => { const p = parse(s); return `<button type="button" class="day${p.getDay() === 6 ? " sat" : ""}" data-d="${s}" aria-pressed="${s === st.d}" ${off(s, c) ? "disabled" : ""}><small>${p.toLocaleDateString("tr-TR", { weekday: "short" })}</small><b>${p.getDate()}</b><small>${closed.has(s) ? "Kapalı" : p.toLocaleDateString("tr-TR", { month: "short" })}</small></button>`; }).join("");
 }
 function renderSlots() {
   const c = clin();
+  if (closed.has(st.d)) { $("slots").innerHTML = `<p class="small" style="grid-column:1/-1;margin:0">Bu gün randevuya kapalı, lütfen başka bir gün seçin.</p>`; st.t = null; renderSum(); return; }
   $("slots").innerHTML = times(c).map(t => {
     const id = slotId(c.id, st.d, t), dis = !!taken[id] || isPast(st.d, t);
     if (dis && st.t === t) st.t = null;
@@ -328,7 +330,7 @@ async function submit() {
     $("done").classList.remove("hidden"); msg("");
     st.t = null; $("not").value = ""; renderSlots(); renderMine();
   } catch (e) {
-    msg(e.message === "ayar" ? "Sistem henüz kurulmadı (AYARLAR bölümü)." : "Talep gönderilemedi, lütfen tekrar deneyin.", true);
+    msg(closed.has(rec.date) ? "Bu gün randevuya kapatıldı, lütfen başka bir gün seçin." : e.message === "ayar" ? "Sistem henüz kurulmadı (AYARLAR bölümü)." : "Talep gönderilemedi, lütfen tekrar deneyin.", true);
   } finally { sending = false; renderSum(); }
 }
 
@@ -344,6 +346,7 @@ $("form").addEventListener("submit", e => { e.preventDefault(); submit(); });
 
 
 renderClinics(); renderDays(); renderSlots(); watchSlots(); renderMine();
+if (db) onSnapshot(collection(db, "closed"), s => { closed = new Set(s.docs.map(d => d.id)); renderDays(); renderSlots(); }, () => {});
 setInterval(() => { renderDays(); renderSlots(); }, 60000);
 
 </script>

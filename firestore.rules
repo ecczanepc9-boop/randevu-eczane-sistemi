@@ -2,10 +2,36 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // >>> Yönetici e-posta adreslerini buraya yazın (Firebase Authentication'da oluşturduğunuz hesaplar)
+    // >>> ANA YÖNETİCİ: kendi e-postanızı buraya yazın (küçük harfle). Diğer yöneticileri
+    //     uygulamadaki "Yöneticiler" sekmesinden onaylarsınız; buraya eklemeniz gerekmez.
+    function isOwner() {
+      return request.auth != null && request.auth.token.email in ['yonetici@ornek.com'];
+    }
     function isAdmin() {
-      return request.auth != null
-        && request.auth.token.email in ['YONETICI@ORNEK.COM'];
+      return isOwner() || (request.auth != null && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email)));
+    }
+
+    // Onaylı yöneticiler: kişi kendi kaydını görebilir (onaylandığını anlamak için), listeyi ve onayı yönetici yönetir
+    match /admins/{email} {
+      allow get: if request.auth != null && request.auth.token.email == email;
+      allow read, write: if isAdmin();
+    }
+    // Yönetici erişimi başvuruları: giriş yapmış kişi yalnızca kendi adına başvurur
+    match /adminRequests/{uid} {
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email','ad','at'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.ad is string && request.resource.data.ad.size() <= 80
+        && request.resource.data.at == request.time;
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow read, delete: if isAdmin();
+    }
+
+    // Randevuya kapatılan günler: herkes görür, yalnızca yönetici kapatır/açar
+    match /closed/{date} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // Dolu saatler: herkes görür (yalnızca tür, tarih, saat; isim yok), yalnızca yönetici yazar
@@ -25,7 +51,8 @@ service cloud.firestore {
         && request.resource.data.not is string && request.resource.data.not.size() <= 300
         && request.resource.data.date is string && request.resource.data.date.size() == 10
         && request.resource.data.time is string && request.resource.data.time.size() == 5
-        && request.resource.data.at == request.time;
+        && request.resource.data.at == request.time
+        && !exists(/databases/$(database)/documents/closed/$(request.resource.data.date));
       allow get: if true;
       allow list, update, delete: if isAdmin();
     }

@@ -21,7 +21,7 @@ Veriler ücretsiz **Firebase** (Google) veritabanında durur. Site ücretsiz **N
 1. Sol menü **Build → Firestore Database → Create database**.
 2. Konum: **europe-west** (ör. `europe-west3`), mod: **Production mode** → **Create**.
 3. Üstteki **Rules** sekmesine geçin. Oradaki metni silip bu klasördeki **`firestore.rules`** dosyasının tamamını yapıştırın.
-4. `YONETICI@ORNEK.COM` yazan yere kendi yönetici e-postanızı yazın (birden fazla yönetici için: `['a@ornek.com','b@ornek.com']`).
+4. `yonetici@ornek.com` yazan yere kendi e-postanızı **küçük harfle** yazın. Bu sizi ana yönetici yapar. Diğer yöneticileri sonradan uygulamanın **Yöneticiler** sekmesinden onaylarsınız.
 5. **Publish** (Yayınla).
 
 ## 3. Yönetici hesabını oluşturun
@@ -71,6 +71,8 @@ Liste yalnızca yöneticiye görünür; hastaların hiçbiri başka birinin adı
 - **Hatırlatmalar:** Her gün 12:00'de açın; yarının (cumartesi günü pazartesinin) randevu sahiplerine **WhatsApp'ta hatırlat** ile "katılacak mısınız?" mesajı gönderin, gelen yanıta göre **Katılacak / Gelmeyecek** işaretleyin.
 - **Randevu ekle:** Telefonla veya yüz yüze alınan randevuları buradan ekleyin (yalnızca yönetici).
 - **Randevular:** Yaklaşan randevular, iptal.
+- **Günü randevuya kapat:** Takvimden günü seçin, saatlerin üstündeki **Günü randevuya kapat** düğmesine basın. Hastalar o günü seçemez; tekrar açmak için **Günü aç**.
+- **Yöneticiler:** Yönetici olmak isteyen kişi uygulamanın giriş ekranındaki **Yönetici erişimi isteyin** bağlantısından adı, e-postası ve şifresiyle başvurur. Başvuru bu sekmeye düşer; **Onayla** derseniz o kişinin uygulaması kendiliğinden panele açılır. Yetkiyi aynı sekmeden kaldırabilirsiniz.
 
 ## Çalışma saatleri
 - Esra Ünlü: 30 dakikalık randevular, 11:00–17:30 (son randevu 17:00–17:30)

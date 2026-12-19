@@ -145,7 +145,12 @@ tr.debt td.n{color:var(--acc);font-weight:600}
 ol.steps{padding-left:20px;margin:8px 0 0}ol.steps li{margin:4px 0}
 
 </style>
-<style>main{margin-top:-40px}</style>
+<style>main{margin-top:-40px}
+.dayctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--pri2);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:15px}
+.dayctl.off{background:light-dark(#fdecea,#3a1c18)}
+.day.closed{background:var(--off);border-style:dashed}.day.closed small:last-child{color:var(--acc);font-weight:700}
+.day.closed[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}.day.closed[aria-pressed=true] small:last-child{color:#fff}
+</style>
 </head>
 <body>
 <header>
@@ -168,9 +173,18 @@ ol.steps{padding-left:20px;margin:8px 0 0}ol.steps li{margin:4px 0}
     <p class="small" style="margin:0 0 6px">Bu bölüm yalnızca yöneticiler içindir.</p>
     <label for="em">E-posta</label><input id="em" type="email" autocomplete="username" required>
     <label for="pw">Şifre</label><input id="pw" type="password" autocomplete="current-password" required>
+    <div id="nmbox" class="hidden"><label for="nm">Ad soyad</label><input id="nm" autocomplete="name"></div>
     <button class="btn" id="lbtn">Giriş yap</button>
+    <button type="button" class="linkb" id="regbtn" style="margin-top:8px">Yönetici değil misiniz? Yönetici erişimi isteyin</button>
     <div id="lmsg" role="status" class="small" style="margin-top:10px"></div>
   </form>
+
+  <section class="card login hidden" id="wait">
+    <h2 style="font-size:22px;margin-bottom:6px">Yönetici onayı bekleniyor</h2>
+    <p class="small" id="waitt" style="margin:0"></p>
+    <button type="button" class="btn" id="reqbtn">Yönetici erişimi iste</button>
+    <button type="button" class="linkb" id="wout" style="margin-top:8px">Çıkış yap</button>
+  </section>
 
   <div id="panel" class="hidden">
   <div class="grid">
@@ -178,7 +192,7 @@ ol.steps{padding-left:20px;margin:8px 0 0}ol.steps li{margin:4px 0}
       <div class="step"><h2><b>1</b>Randevu türü</h2><div class="docs" id="clinics"></div></div>
       <div class="step"><h2><b>2</b>Gün</h2><p class="hint" id="week" style="margin:-4px 0 10px"></p>
         <div class="dayrow"><button type="button" class="arw" id="prev" aria-label="Önceki günler">‹</button><div class="days" id="days"></div><button type="button" class="arw" id="next" aria-label="Sonraki günler">›</button></div></div>
-      <div class="step"><h2><b>3</b>Saat</h2><div class="slots" id="slots"></div>
+      <div class="step"><h2><b>3</b>Saat</h2><div class="dayctl" id="dayctl"></div><div class="slots" id="slots"></div>
         <div class="legend"><span>Boş</span><span class="t">Dolu / geçmiş</span></div>
       </div>
     </section>
@@ -206,6 +220,7 @@ ol.steps{padding-left:20px;margin:8px 0 0}ol.steps li{margin:4px 0}
       <button type="button" class="tab" role="tab" data-tab="hat" aria-selected="false">Hatırlatmalar<b id="hatn" class="hidden">0</b></button>
       <button type="button" class="tab" role="tab" data-tab="app" aria-selected="false">Randevular</button>
       <button type="button" class="tab" role="tab" data-tab="pat" aria-selected="false">Hastalar</button>
+      <button type="button" class="tab" role="tab" data-tab="adm" aria-selected="false">Yöneticiler<b id="admn" class="hidden">0</b></button>
       <button type="button" class="tab" role="tab" data-tab="qr" aria-selected="false">Uygulama ve bağlantılar</button>
     </div>
     <div id="msg" role="status" style="margin:-4px 0 10px"></div>
@@ -228,6 +243,13 @@ ol.steps{padding-left:20px;margin:8px 0 0}ol.steps li{margin:4px 0}
       <div class="scroll"><table class="stack"><thead><tr><th>Ad</th><th>Soyad</th><th>TC Kimlik No</th><th>Veresiye borç</th><th>Emanet borç</th></tr></thead><tbody id="pats"></tbody></table></div>
     </div>
 
+    <div class="pane hidden" id="p-adm">
+      <h3 style="font-size:17px;margin:0 0 10px">Erişim başvuruları</h3>
+      <ul class="list" id="admreqs"></ul>
+      <h3 style="font-size:17px;margin:20px 0 10px">Onaylı yöneticiler</h3>
+      <ul class="list" id="admins"></ul>
+      <p class="small">Yönetici olmak isteyen kişi bu uygulamanın giriş ekranındaki "Yönetici erişimi isteyin" bağlantısından e-postasıyla başvurur; başvuru buraya düşer. Onaylanan kişi tüm randevuları, hasta listesini ve bu paneli görür.</p>
+    </div>
     <div class="pane hidden" id="p-qr">
       <div class="qrs">
         <div class="qr">
@@ -259,8 +281,8 @@ ol.steps{padding-left:20px;margin:8px 0 0}ol.steps li{margin:4px 0}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { collection, doc, onSnapshot, query, where, updateDoc, deleteDoc, runTransaction, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { collection, doc, onSnapshot, query, where, updateDoc, deleteDoc, runTransaction, writeBatch, serverTimestamp, getDocs, setDoc, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 // ================= AYARLAR (kurulumda yalnızca bu bölümü düzenleyin) =================
 // ============================================================
@@ -330,7 +352,7 @@ let deferred = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; $("install").classList.remove("hidden"); });
 $("install").onclick = async () => { if (!deferred) return; deferred.prompt(); deferred = null; $("install").classList.add("hidden"); };
 
-let reqs = [], appts = [], patients = [], showTc = false, subs = [];
+let reqs = [], appts = [], patients = [], showTc = false, subs = [], closed = new Set(), admReqs = [], admins = [], me = null, regMode = false;
 const msg = (t, err) => { $("msg").textContent = t; $("msg").className = err ? "err" : ""; if (t && !err) setTimeout(() => { if ($("msg").textContent === t) $("msg").textContent = ""; }, 5000); };
 const today = () => ymd(new Date());
 const money = n => Number(n || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
@@ -338,25 +360,68 @@ const money = n => Number(n || 0).toLocaleString("tr-TR", { minimumFractionDigit
 /* ---------- giriş ---------- */
 if (!configured) { $("lmsg").textContent = "Kurulum tamamlanmadı: dosyadaki AYARLAR bölümüne Firebase bilgilerini girin (KURULUM.md, 4. adım)."; $("lbtn").disabled = true; }
 const auth = configured ? getAuth(app) : null;
+$("regbtn").onclick = () => {
+  regMode = !regMode; $("nmbox").classList.toggle("hidden", !regMode);
+  $("lbtn").textContent = regMode ? "Hesap oluştur ve erişim iste" : "Giriş yap";
+  $("regbtn").textContent = regMode ? "Zaten yönetici misiniz? Giriş yapın" : "Yönetici değil misiniz? Yönetici erişimi isteyin";
+  $("pw").autocomplete = regMode ? "new-password" : "current-password"; $("lmsg").textContent = "";
+};
 $("login").addEventListener("submit", async e => {
-  e.preventDefault(); $("lmsg").textContent = "Giriş yapılıyor…";
-  try { await signInWithEmailAndPassword(auth, $("em").value.trim(), $("pw").value); $("pw").value = ""; }
-  catch { $("lmsg").textContent = "E-posta veya şifre hatalı."; }
+  e.preventDefault();
+  const em = $("em").value.trim().toLowerCase(), pw = $("pw").value;
+  if (regMode) {
+    if ($("nm").value.trim().length < 3) return $("lmsg").textContent = "Lütfen adınızı ve soyadınızı yazın.";
+    if (pw.length < 6) return $("lmsg").textContent = "Şifre en az 6 karakter olmalı.";
+    try { sessionStorage.setItem("ad", $("nm").value.trim()); } catch {}
+  }
+  $("lmsg").textContent = regMode ? "Hesap oluşturuluyor…" : "Giriş yapılıyor…";
+  try {
+    if (regMode) { try { await createUserWithEmailAndPassword(auth, em, pw); } catch (err) { if (err.code === "auth/email-already-in-use") await signInWithEmailAndPassword(auth, em, pw); else throw err; } }
+    else await signInWithEmailAndPassword(auth, em, pw);
+    $("pw").value = "";
+  } catch (err) { $("lmsg").textContent = err.code === "auth/invalid-email" ? "Geçerli bir e-posta yazın." : regMode ? "Hesap oluşturulamadı. Bu e-posta başka bir şifreyle kayıtlı olabilir." : "E-posta veya şifre hatalı."; }
 });
 $("logout").onclick = () => signOut(auth);
-if (auth) onAuthStateChanged(auth, u => {
-  subs.forEach(f => f()); subs = [];
-  $("login").classList.toggle("hidden", !!u); $("panel").classList.toggle("hidden", !u); $("logout").classList.toggle("hidden", !u);
-  $("mode").textContent = u ? "Yönetici olarak görüntülüyorsunuz · " + u.email : "Yönetici girişi gerekli.";
-  $("viewbtn").classList.toggle("hidden", !u);
-  if (u) start();
+$("wout").onclick = () => signOut(auth);
+const show = (id, on) => $(id).classList.toggle("hidden", !on);
+async function isAdminNow() { try { await getDocs(query(collection(db, "patients"), limit(1))); return true; } catch { return false; } }
+if (auth) onAuthStateChanged(auth, async u => {
+  subs.forEach(f => f()); subs = []; me = u;
+  show("login", !u); show("panel", false); show("wait", false); show("logout", false); show("viewbtn", false);
+  if (!u) return;
+  if (await isAdminNow()) {
+    show("panel", true); show("logout", true); show("viewbtn", true);
+    $("mode").textContent = "Yönetici olarak görüntülüyorsunuz · " + u.email; start();
+  } else waitFor(u);
 });
-const denied = () => { msg("Bu hesabın yönetici yetkisi yok. Kurulum rehberindeki 'yönetici e-postası' adımını kontrol edin.", true); };
+/* Yönetici olmayan hesap: başvuru gönderir ve onay bekler; onaylanınca panel kendiliğinden açılır */
+function waitFor(u) {
+  show("wait", true);
+  const email = (u.email || "").toLowerCase();
+  let hasReq = false;
+  const paint = () => {
+    $("waitt").textContent = hasReq ? `${email} için yönetici erişimi istendi. Bir yönetici onayladığında bu ekran kendiliğinden panele dönüşür.` : `${email} hesabının yönetici yetkisi yok. Erişim istemek için aşağıdaki düğmeye basın.`;
+    $("reqbtn").classList.toggle("hidden", hasReq);
+  };
+  subs.push(onSnapshot(doc(db, "adminRequests", u.uid), s => { hasReq = s.exists(); paint(); if (!hasReq && sessionStorage.getItem("ad")) sendReq(u); }, () => paint()));
+  subs.push(onSnapshot(doc(db, "admins", email), async s => { if (s.exists() && await isAdminNow()) { subs.forEach(f => f()); subs = []; show("wait", false); show("panel", true); show("logout", true); show("viewbtn", true); $("mode").textContent = "Yönetici olarak görüntülüyorsunuz · " + email; start(); } }, () => {}));
+  paint();
+}
+async function sendReq(u) {
+  let ad = ""; try { ad = sessionStorage.getItem("ad") || ""; sessionStorage.removeItem("ad"); } catch {}
+  try { await setDoc(doc(db, "adminRequests", u.uid), { email: (u.email || "").toLowerCase(), ad: ad.slice(0, 80), at: serverTimestamp() }); }
+  catch { $("waitt").textContent = "Başvuru gönderilemedi, tekrar deneyin."; }
+}
+$("reqbtn").onclick = () => me && sendReq(me);
+const denied = () => { msg("Bu hesabın yönetici yetkisi yok.", true); };
 
 function start() {
   subs.push(onSnapshot(query(collection(db, "requests"), where("status", "==", "bekliyor")), s => { reqs = s.docs.map(d => ({ id: d.id, ...d.data() })); renderReqs(); }, denied));
   subs.push(onSnapshot(query(collection(db, "appts"), where("date", ">=", today())), s => { appts = s.docs.map(d => ({ ...d.data(), slotId: d.id })); renderApps(); renderHats(); renderReqs(); renderSlots(); }, denied));
   subs.push(onSnapshot(collection(db, "patients"), s => { patients = s.docs.map(d => d.data()); renderPats(); renderReqs(); }, denied));
+  subs.push(onSnapshot(collection(db, "closed"), s => { closed = new Set(s.docs.map(d => d.id)); renderDays(); renderSlots(); }, () => {}));
+  subs.push(onSnapshot(collection(db, "adminRequests"), s => { admReqs = s.docs.map(d => ({ uid: d.id, ...d.data() })); renderAdmins(); }, () => {}));
+  subs.push(onSnapshot(collection(db, "admins"), s => { admins = s.docs.map(d => ({ email: d.id, ...d.data() })); renderAdmins(); }, () => {}));
   renderGrid(); renderQr();
 }
 
@@ -439,11 +504,32 @@ function renderDays() {
   const c = clin(), ds = days();
   if (!ds.includes(st.d) || dayOver(st.d, c)) st.d = ds.find(s => !dayOver(s, c)) || ds[0];
   const f = o => parse(o).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
-  $("week").textContent = `${f(ds[0])} – ${f(ds[ds.length - 1])} arası açık · Pazar günleri kapalı`;
-  $("days").innerHTML = ds.map(s => { const p = parse(s); return `<button type="button" class="day${p.getDay() === 6 ? " sat" : ""}" data-d="${s}" aria-pressed="${s === st.d}" ${dayOver(s, c) ? "disabled" : ""}><small>${p.toLocaleDateString("tr-TR", { weekday: "short" })}</small><b>${p.getDate()}</b><small>${p.toLocaleDateString("tr-TR", { month: "short" })}</small></button>`; }).join("");
+  $("week").textContent = `${f(ds[0])} – ${f(ds[ds.length - 1])} arası açık · Pazar günleri kapalı` + (closed.size ? ` · ${[...closed].filter(d => d >= today()).length} gün randevuya kapatıldı` : "");
+  $("days").innerHTML = ds.map(s => { const p = parse(s), k = closed.has(s); return `<button type="button" class="day${p.getDay() === 6 ? " sat" : ""}${k ? " closed" : ""}" data-d="${s}" aria-pressed="${s === st.d}" ${dayOver(s, c) ? "disabled" : ""}><small>${p.toLocaleDateString("tr-TR", { weekday: "short" })}</small><b>${p.getDate()}</b><small>${k ? "Kapalı" : p.toLocaleDateString("tr-TR", { month: "short" })}</small></button>`; }).join("");
+}
+/* Günü randevuya kapat / aç */
+function renderDayCtl() {
+  if (!st.d) return;
+  const k = closed.has(st.d), n = appts.filter(a => a.date === st.d).length;
+  $("dayctl").className = "dayctl" + (k ? " off" : "");
+  $("dayctl").innerHTML = k
+    ? `<span><strong>${esc(fmt(st.d))} randevuya kapalı.</strong> Hastalar bu günü seçemez.</span><button type="button" class="go" data-close="open">Günü aç</button>`
+    : `<span>${esc(fmt(st.d))}${n ? ` · ${n} randevu var` : ""}</span><button type="button" class="ghost" data-close="close">Günü randevuya kapat</button>`;
+}
+async function toggleDay(btn, action) {
+  const d = st.d;
+  try {
+    if (action === "open") { await deleteDoc(doc(db, "closed", d)); msg(`${fmt(d)} yeniden randevuya açıldı.`); return; }
+    const n = appts.filter(a => a.date === d).length;
+    if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = n ? `${n} randevu var, yine de kapat` : "Emin misiniz? Kapat"; setTimeout(() => { if (btn.isConnected) { btn.dataset.sure = ""; btn.textContent = "Günü randevuya kapat"; } }, 4000); return; }
+    await setDoc(doc(db, "closed", d), { by: me?.email || "", at: serverTimestamp() });
+    msg(`${fmt(d)} randevuya kapatıldı.` + (n ? ` Bu gündeki ${n} randevu silinmedi; gerekirse Randevular sekmesinden iptal edip hastalara haber verin.` : ""));
+  } catch { msg("Gün durumu değiştirilemedi.", true); }
 }
 function renderSlots() {
   if (!st.d) renderDays();
+  renderDayCtl();
+  if (closed.has(st.d)) { $("slots").innerHTML = `<p class="small" style="grid-column:1/-1;margin:0">Bu gün randevuya kapalı. Randevu eklemek için önce günü açın.</p>`; st.t = null; renderSum(); return; }
   const c = clin();
   $("slots").innerHTML = times(c).map(t => {
     const id = slotId(c.id, st.d, t), who = appts.find(a => a.slotId === id), dis = !!who || isPast(st.d, t);
@@ -478,6 +564,23 @@ $("addf").addEventListener("submit", async e => {
     amsg(`Randevu eklendi: ${ad}, ${fmt(d)} ${t}.`); st.t = null; $("a_ad").value = ""; $("a_tel").value = ""; $("a_not").value = ""; renderSlots();
   } catch (e) { amsg(e.message === "dolu" ? "Bu saat dolu, lütfen başka bir saat seçin." : "Randevu eklenemedi, tekrar deneyin.", true); renderSum(); }
 });
+
+/* ---------- yöneticiler ---------- */
+function renderAdmins() {
+  $("admn").textContent = admReqs.length; $("admn").classList.toggle("hidden", !admReqs.length);
+  $("admreqs").innerHTML = admReqs.length ? admReqs.map(r => `<li class="bekliyor"><div><strong>${esc(r.ad || r.email)}</strong><small>${esc(r.email)}</small></div><div class="acts"><button type="button" class="go" data-aa="${esc(r.uid)}">Onayla</button><button type="button" class="ghost" data-ar="${esc(r.uid)}">Reddet</button></div></li>`).join("") : `<li class="small" style="border:0;padding:0">Bekleyen başvuru yok.</li>`;
+  const mine = (me?.email || "").toLowerCase();
+  $("admins").innerHTML = admins.length ? admins.map(a => `<li><div><strong>${esc(a.ad || a.email)}</strong><small>${esc(a.email)}${a.by ? " · onaylayan: " + esc(a.by) : ""}</small></div>${a.email === mine ? `<span class="small">Siz</span>` : `<button type="button" class="ghost" data-ax="${esc(a.email)}">Yetkiyi kaldır</button>`}</li>`).join("") : `<li class="small" style="border:0;padding:0">Kurulumda tanımlanan ana yönetici dışında onaylı yönetici yok.</li>`;
+}
+async function approveAdmin(uid) {
+  const r = admReqs.find(x => x.uid === uid); if (!r) return;
+  try { const b = writeBatch(db); b.set(doc(db, "admins", r.email), { ad: r.ad || "", by: me?.email || "", at: serverTimestamp() }); b.delete(doc(db, "adminRequests", uid)); await b.commit(); msg(`${r.email} yönetici olarak eklendi.`); }
+  catch { msg("Onaylanamadı.", true); }
+}
+async function removeAdmin(email, btn) {
+  if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = "Emin misiniz?"; setTimeout(() => { if (btn.isConnected) { btn.dataset.sure = ""; btn.textContent = "Yetkiyi kaldır"; } }, 3000); return; }
+  try { await deleteDoc(doc(db, "admins", email)); msg(`${email} yöneticilikten çıkarıldı.`); } catch { msg("Kaldırılamadı.", true); }
+}
 
 /* ---------- hastalar ---------- */
 const maskTc = t => { t = String(t || ""); return !t ? "—" : showTc ? t : t.slice(0, 3) + "*****" + t.slice(-3); };
@@ -531,6 +634,10 @@ document.addEventListener("click", e => {
   if (d.c) { st.c = d.c; st.t = null; renderGrid(); }
   else if (d.d) { st.d = d.d; st.t = null; renderDays(); renderSlots(); }
   else if (d.t) { st.t = d.t; amsg(""); renderSlots(); if (innerWidth < 860) $("addf").scrollIntoView({ behavior: "smooth" }); }
+  else if (d.close) toggleDay(b, d.close);
+  else if (d.aa) { b.disabled = true; approveAdmin(d.aa); }
+  else if (d.ar) { b.disabled = true; deleteDoc(doc(db, "adminRequests", d.ar)).then(() => msg("Başvuru reddedildi.")).catch(() => msg("Reddedilemedi.", true)); }
+  else if (d.ax) removeAdmin(d.ax, b);
   else if (d.ap) { b.disabled = true; approve(d.ap); }
   else if (d.rj) { b.disabled = true; reject(d.rj); }
   else if (d.ca) cancelAppt(d.ca, b);
