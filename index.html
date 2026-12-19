@@ -222,10 +222,12 @@ const configured = !String(firebaseConfig.apiKey).startsWith("BURAYA");
 const app = configured ? initializeApp(firebaseConfig) : null;
 const db = configured ? getFirestore(app) : null;
 
-// Hizmetler: Esra Ünlü 11:00–17:30 arası 30 dk (son randevu 17:00); Kiraz Yıldırım 2 saatlik bloklar 11–13, 13–15, 15–17
+// Hizmetler: Esra Ünlü 11:00–17:30 arası 30 dk (son randevu 17:00);
+// Kiraz Yıldırım cilt bakımı 13:00'ten itibaren 1 saat, aralarda 15 dk mola: 13:00, 14:15, 15:30, 16:45 (son bitiş 17:45)
+// start/end: dakika (660 = 11:00, 780 = 13:00, 1080 = 18:00), dur: randevu süresi, gap: randevular arası mola
 const CLINICS = [
   { id: "esra", ad: "Esra Ünlü ile randevu", uzman: "Esra Ünlü", alt: "Görüşme randevusu · 30 dakika", start: 660, end: 1050, dur: 30 },
-  { id: "kiraz", ad: "Cilt bakımı randevusu", uzman: "Kiraz Yıldırım", alt: "Güzellik uzmanı Kiraz Yıldırım · 2 saat", start: 660, end: 1080, dur: 120 }
+  { id: "kiraz", ad: "Cilt bakımı randevusu", uzman: "Kiraz Yıldırım", alt: "Güzellik uzmanı Kiraz Yıldırım · 1 saat", start: 780, end: 1080, dur: 60, gap: 15 }
 ];
 const cOf = id => CLINICS.find(x => x.id === id) || CLINICS[0];
 
@@ -237,7 +239,7 @@ const fmt = s => parse(s).toLocaleDateString("tr-TR", { weekday: "long", day: "n
 const hm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 const up = s => String(s || "").toLocaleUpperCase("tr-TR").replace(/\s+/g, " ").trim();
 
-const times = c => { const o = []; for (let m = c.start; m + c.dur <= c.end; m += c.dur) o.push(hm(m)); return o; };
+const times = c => { const o = []; for (let m = c.start; m + c.dur <= c.end; m += c.dur + (c.gap || 0)) o.push(hm(m)); return o; };
 const endOf = (t, c) => { const [h, m] = t.split(":").map(Number); return hm(h * 60 + m + c.dur); };
 const slotId = (cid, d, t) => cid + "_" + d + "_" + t.replace(":", "");
 
