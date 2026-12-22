@@ -75,7 +75,7 @@ Liste yalnızca yöneticiye görünür; hastaların hiçbiri başka birinin adı
 - **Yöneticiler:** Yönetici olmak isteyen kişi uygulamanın giriş ekranındaki **Yönetici erişimi isteyin** bağlantısından adı, e-postası ve şifresiyle başvurur. Başvuru bu sekmeye düşer; **Onayla** derseniz o kişinin uygulaması kendiliğinden panele açılır. Yetkiyi aynı sekmeden kaldırabilirsiniz.
 
 ## Çalışma saatleri
-- Ecz. Esra Ünlü: 30 dakikalık randevular, 11:00–17:30 (son randevu 17:00–17:30)
+- Ecz. Efe Sarp Kaya: 30 dakikalık randevular, 11:00–17:30 (son randevu 17:00–17:30)
 - Kiraz Yıldırım (cilt bakımı): 1 saatlik randevular, aralarda 15 dakika mola: 13:00–14:00, 14:15–15:15, 15:30–16:30 (günde 3 randevu)
 - Bugünden itibaren 1 ay açık, pazartesi–cumartesi, pazar kapalı.
 
