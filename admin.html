@@ -292,7 +292,7 @@ import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, on
 // 1) Firebase konsolu > Proje ayarları > "Uygulamalarınız" > Web uygulaması
 //    bölümündeki firebaseConfig değerlerini buraya yapıştırın.
 const firebaseConfig = {
- apiKey: "AIzaSyCGWosrSnrgrrnBcdR1xGV_Cvi6_K_DYzI",
+  apiKey: "AIzaSyCGWosrSnrgrrnBcdR1xGV_Cvi6_K_DYzI",
   authDomain: "eczane-randevu-6a49c.firebaseapp.com",
   projectId: "eczane-randevu-6a49c",
   storageBucket: "eczane-randevu-6a49c.firebasestorage.app",
@@ -312,11 +312,11 @@ const configured = !String(firebaseConfig.apiKey).startsWith("BURAYA");
 const app = configured ? initializeApp(firebaseConfig) : null;
 const db = configured ? getFirestore(app) : null;
 
-// Hizmetler: Esra Ünlü 11:00–17:30 arası 30 dk (son randevu 17:00);
+// Hizmetler: Ecz. Esra Ünlü 11:00–17:30 arası 30 dk (son randevu 17:00);
 // Kiraz Yıldırım cilt bakımı 13:00'ten itibaren 1 saat, aralarda 15 dk mola: 13:00, 14:15, 15:30 (son bitiş 16:30)
 // start/end: dakika (660 = 11:00, 780 = 13:00, 1080 = 18:00), dur: randevu süresi, gap: randevular arası mola
 const CLINICS = [
-  { id: "esra", ad: "Esra Ünlü ile randevu", uzman: "Esra Ünlü", alt: "Görüşme randevusu · 30 dakika", start: 660, end: 1050, dur: 30 },
+  { id: "esra", ad: "Ecz. Esra Ünlü ile randevu", uzman: "Ecz. Esra Ünlü", alt: "Görüşme randevusu · 30 dakika", start: 660, end: 1050, dur: 30 },
   { id: "kiraz", ad: "Cilt bakımı randevusu", uzman: "Kiraz Yıldırım", alt: "Güzellik uzmanı Kiraz Yıldırım · 1 saat", start: 780, end: 990, dur: 60, gap: 15 }
 ];
 const cOf = id => CLINICS.find(x => x.id === id) || CLINICS[0];
@@ -346,6 +346,9 @@ function isPast(d, t) {
 const dayOver = (d, c) => { const t = times(c); return isPast(d, t[t.length - 1]); };
 
 const waNum = t => { t = String(t || "").replace(/\D/g, ""); if (t.length === 11 && t[0] === "0") return "9" + t; if (t.length === 10) return "90" + t; if (t.length === 12 && t.startsWith("90")) return t; return ""; };
+
+// Baş harfler (unvan hariç): "Ecz. Esra Ünlü" → "EÜ"
+const initials = n => n.split(" ").filter(w => !w.endsWith(".")).map(w => w[0]).join("");
 
 
 
@@ -500,7 +503,7 @@ const st = { c: "esra", d: null, t: null };
 const clin = () => cOf(st.c);
 const taken = () => new Set(appts.map(a => a.slotId));
 function renderClinics() {
-  $("clinics").innerHTML = CLINICS.map(c => `<button type="button" class="doc" data-c="${c.id}" aria-pressed="${c.id === st.c}"><i>${c.uzman.split(" ").map(w => w[0]).join("")}</i><span><strong>${c.ad}</strong><small>${c.alt}</small></span></button>`).join("");
+  $("clinics").innerHTML = CLINICS.map(c => `<button type="button" class="doc" data-c="${c.id}" aria-pressed="${c.id === st.c}"><i>${initials(c.uzman)}</i><span><strong>${c.ad}</strong><small>${c.alt}</small></span></button>`).join("");
 }
 function renderDays() {
   const c = clin(), ds = days();
