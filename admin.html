@@ -146,6 +146,29 @@ ol.steps{padding-left:20px;margin:8px 0 0}ol.steps li{margin:4px 0}
 
 </style>
 <style>main{margin-top:-40px}
+#ajanda{margin-bottom:18px}
+#ajanda h3{font-size:16px;margin:16px 0 8px}#ajanda h3:first-child{margin-top:0}
+.ag-day{font-size:20px;font-weight:700;margin:-6px 0 12px}
+.ag-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
+@media(max-width:860px){.ag-grid{grid-template-columns:minmax(0,1fr)}}
+.tl{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tl .hr{display:grid;grid-template-columns:58px minmax(0,1fr);border-top:1px solid var(--line);min-height:46px}
+.tl .hr:first-child{border-top:0}
+.tl .hr>span{font-size:13px;color:var(--mute);padding:8px 0 0 10px;font-variant-numeric:tabular-nums}
+.tl .hr.now{background:var(--pri2)}.tl .hr.now>span{color:var(--pri);font-weight:700}
+.tl .its{display:grid;gap:4px;padding:5px 8px 5px 0}
+.ev{display:flex;gap:8px;align-items:baseline;border-radius:8px;padding:5px 9px;font-size:14px;line-height:1.35;background:var(--pri2);border-left:3px solid var(--pri)}
+.ev b{font-variant-numeric:tabular-nums;flex:none}
+.ev.task{background:light-dark(#fff3e6,#33240f);border-left-color:#d77a1c}
+.ev.done{opacity:.55;text-decoration:line-through}
+.ev.hi{border-left-color:var(--acc)}
+.list li.w-r{border-left-color:var(--acc)}.list li.w-y{border-left-color:#d79a1c}.list li.w-g{border-left-color:var(--pri)}
+.todo{display:flex;gap:10px;align-items:center;flex:1}
+.todo input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--pri)}
+.todo.done strong{text-decoration:line-through;color:var(--mute)}
+#ag-addbox{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+#ag-addbox summary{cursor:pointer;font-weight:700;color:var(--pri);min-height:36px;display:flex;align-items:center}
+#ag-form{max-width:640px}
 .dayctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--pri2);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:15px}
 .dayctl.off{background:light-dark(#fdecea,#3a1c18)}
 .day.closed{background:var(--off);border-style:dashed}.day.closed small:last-child{color:var(--acc);font-weight:700}
@@ -187,6 +210,52 @@ ol.steps{padding-left:20px;margin:8px 0 0}ol.steps li{margin:4px 0}
   </section>
 
   <div id="panel" class="hidden">
+  <section class="card" id="ajanda">
+    <div class="ahead">
+      <h2>Ajanda</h2>
+      <div class="acts">
+        <button type="button" class="ghost" id="ag-prev" aria-label="Önceki gün" style="color:var(--pri)">‹</button>
+        <button type="button" class="ghost" id="ag-today" style="color:var(--pri)">Bugün</button>
+        <button type="button" class="ghost" id="ag-next" aria-label="Sonraki gün" style="color:var(--pri)">›</button>
+        <button type="button" class="go" id="ag-notif">Bildirimleri aç</button>
+      </div>
+    </div>
+    <p class="ag-day" id="ag-date"></p>
+    <div class="ag-grid">
+      <div>
+        <h3>Günün programı</h3>
+        <div class="tl" id="ag-time"></div>
+      </div>
+      <div>
+        <h3>Uyarılar</h3>
+        <ul class="list" id="ag-warn"></ul>
+        <h3>Yapılacaklar</h3>
+        <ul class="list" id="ag-todo"></ul>
+        <h3>Yaklaşan tarihler ve randevular</h3>
+        <ul class="list" id="ag-up"></ul>
+      </div>
+    </div>
+    <details id="ag-addbox">
+      <summary>+ İş veya önemli tarih ekle</summary>
+      <form id="ag-form" novalidate>
+        <div class="row2">
+          <div><label for="t_title">Başlık</label><input id="t_title" placeholder="Örn. Depo siparişi, SGK fatura teslimi"></div>
+          <div><label for="t_kind">Tür</label><select id="t_kind"><option value="is">İş / görev</option><option value="tarih">Önemli tarih (son gün)</option></select></div>
+        </div>
+        <div class="row2">
+          <div><label for="t_date">Tarih</label><input id="t_date" type="date"></div>
+          <div><label for="t_time">Saat (isteğe bağlı)</label><input id="t_time" type="time" step="300"></div>
+        </div>
+        <div class="row2">
+          <div><label for="t_pri">Öncelik</label><select id="t_pri"><option value="normal">Normal</option><option value="yuksek">Yüksek</option></select></div>
+          <div><label for="t_rep">Tekrar</label><select id="t_rep"><option value="">Tekrarlanmaz</option><option value="gun">Her gün (pazar hariç)</option><option value="hafta">Her hafta</option><option value="ay">Her ay</option></select></div>
+        </div>
+        <label for="t_not">Not (isteğe bağlı)</label><textarea id="t_not"></textarea>
+        <button class="btn" id="t_ok" style="background:var(--pri)">Ajandaya ekle</button>
+        <div id="t_msg" class="small" role="status" style="margin-top:8px"></div>
+      </form>
+    </details>
+  </section>
   <div class="grid">
     <section class="card">
       <div class="step"><h2><b>1</b>Randevu türü</h2><div class="docs" id="clinics"></div></div>
@@ -281,7 +350,7 @@ ol.steps{padding-left:20px;margin:8px 0 0}ol.steps li{margin:4px 0}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { collection, doc, onSnapshot, query, where, updateDoc, deleteDoc, runTransaction, writeBatch, serverTimestamp, getDocs, setDoc, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { collection, doc, onSnapshot, query, where, updateDoc, deleteDoc, runTransaction, writeBatch, serverTimestamp, getDocs, setDoc, limit, addDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 // ================= AYARLAR (kurulumda yalnızca bu bölümü düzenleyin) =================
@@ -421,13 +490,14 @@ $("reqbtn").onclick = () => me && sendReq(me);
 const denied = () => { msg("Bu hesabın yönetici yetkisi yok.", true); };
 
 function start() {
-  subs.push(onSnapshot(query(collection(db, "requests"), where("status", "==", "bekliyor")), s => { reqs = s.docs.map(d => ({ id: d.id, ...d.data() })); renderReqs(); }, denied));
-  subs.push(onSnapshot(query(collection(db, "appts"), where("date", ">=", today())), s => { appts = s.docs.map(d => ({ ...d.data(), slotId: d.id })); renderApps(); renderHats(); renderReqs(); renderSlots(); }, denied));
+  subs.push(onSnapshot(query(collection(db, "requests"), where("status", "==", "bekliyor")), s => { reqs = s.docs.map(d => ({ id: d.id, ...d.data() })); renderReqs(); renderWarnings(); }, denied));
+  subs.push(onSnapshot(query(collection(db, "appts"), where("date", ">=", today())), s => { appts = s.docs.map(d => ({ ...d.data(), slotId: d.id })); renderApps(); renderHats(); renderReqs(); renderSlots(); renderAgenda(); }, denied));
   subs.push(onSnapshot(collection(db, "patients"), s => { patients = s.docs.map(d => d.data()); renderPats(); renderReqs(); }, denied));
-  subs.push(onSnapshot(collection(db, "closed"), s => { closed = new Set(s.docs.map(d => d.id)); renderDays(); renderSlots(); }, () => {}));
+  subs.push(onSnapshot(collection(db, "closed"), s => { closed = new Set(s.docs.map(d => d.id)); renderDays(); renderSlots(); renderAgenda(); }, () => {}));
   subs.push(onSnapshot(collection(db, "adminRequests"), s => { admReqs = s.docs.map(d => ({ uid: d.id, ...d.data() })); renderAdmins(); }, () => {}));
+  subs.push(onSnapshot(collection(db, "tasks"), s => { tasks = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAgenda(); }, () => {}));
   subs.push(onSnapshot(collection(db, "admins"), s => { admins = s.docs.map(d => ({ email: d.id, ...d.data() })); renderAdmins(); }, () => {}));
-  renderGrid(); renderQr();
+  renderGrid(); renderQr(); renderAgenda(); paintNotifBtn();
 }
 
 /* ---------- talepler ---------- */
@@ -570,6 +640,134 @@ $("addf").addEventListener("submit", async e => {
   } catch (e) { amsg(e.message === "dolu" ? "Bu saat dolu, lütfen başka bir saat seçin." : "Randevu eklenemedi, tekrar deneyin.", true); renderSum(); }
 });
 
+/* ---------- ajanda: günlük program, yapılacaklar, yaklaşan tarihler, uyarılar ---------- */
+let tasks = [];
+const ag = { d: null };
+const addDays = (d, n) => { const x = parse(d); x.setDate(x.getDate() + n); return ymd(x); };
+const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+const toMin = t => { const [h, m] = String(t).split(":").map(Number); return h * 60 + m; };
+const shortDay = d => parse(d).toLocaleDateString("tr-TR", { weekday: "short", day: "numeric", month: "short" });
+function occurs(t, d) {
+  if (t.date === d) return true;
+  if (!t.rep || d < t.date) return false;
+  const a = parse(t.date), b = parse(d);
+  if (t.rep === "gun") return b.getDay() !== 0;
+  if (t.rep === "hafta") return a.getDay() === b.getDay();
+  if (t.rep === "ay") return a.getDate() === b.getDate();
+  return false;
+}
+const isDone = (t, d) => t.rep ? (t.doneDates || []).includes(d) : !!t.done;
+const tasksOn = d => tasks.filter(t => occurs(t, d));
+const apptsOn = d => appts.filter(a => a.date === d).sort((a, b) => a.time.localeCompare(b.time));
+const REP = { gun: "her gün", hafta: "her hafta", ay: "her ay" };
+
+function renderAgenda() {
+  if (!ag.d) ag.d = today();
+  const d = ag.d, td = today(), isToday = d === td;
+  $("ag-date").textContent = (isToday ? "Bugün · " : d === addDays(td, 1) ? "Yarın · " : "") + fmt(d) + (closed.has(d) ? " · randevuya kapalı" : "");
+  /* saatlik program */
+  const ev = [...apptsOn(d).map(a => ({ m: toMin(a.time), html: `<div class="ev"><b>${esc(a.time)}–${esc(a.end)}</b><span>${esc(a.ad)} · ${esc(a.clinicAd)}${a.katilim === "hayir" ? " · gelmeyecek" : ""}</span></div>` })),
+    ...tasksOn(d).filter(t => t.time).map(t => ({ m: toMin(t.time), html: `<div class="ev task${t.pri === "yuksek" ? " hi" : ""}${isDone(t, d) ? " done" : ""}"><b>${esc(t.time)}</b><span>${t.kind === "tarih" ? "Son gün: " : ""}${esc(t.title)}</span></div>` }))];
+  const first = Math.min(9, ...ev.map(e => Math.floor(e.m / 60))), last = Math.max(18, ...ev.map(e => Math.floor(e.m / 60)));
+  const nh = Math.floor(nowMin() / 60);
+  let html = "";
+  for (let h = first; h <= last; h++) {
+    const its = ev.filter(e => Math.floor(e.m / 60) === h).sort((a, b) => a.m - b.m).map(e => e.html).join("");
+    html += `<div class="hr${isToday && h === nh ? " now" : ""}"><span>${String(h).padStart(2, "0")}:00</span><div class="its">${its}</div></div>`;
+  }
+  $("ag-time").innerHTML = html;
+  /* yapılacaklar */
+  const todo = tasksOn(d).sort((a, b) => (isDone(a, d) - isDone(b, d)) || (a.time || "99").localeCompare(b.time || "99"));
+  $("ag-todo").innerHTML = todo.length ? todo.map(t => {
+    const dn = isDone(t, d), late = isToday && !dn && t.time && toMin(t.time) < nowMin();
+    return `<li class="${dn ? "" : t.pri === "yuksek" || late ? "w-r" : "w-y"}"><label class="todo${dn ? " done" : ""}"><input type="checkbox" data-tk="${esc(t.id)}" ${dn ? "checked" : ""}><span><strong>${t.time ? esc(t.time) + " · " : ""}${esc(t.title)}</strong><small>${t.kind === "tarih" ? "Önemli tarih" : "İş"}${t.rep ? " · " + REP[t.rep] : ""}${t.pri === "yuksek" ? " · yüksek öncelik" : ""}${late ? " · gecikti" : ""}${t.not ? " · " + esc(t.not) : ""}</small></span></label><button type="button" class="ghost" data-td="${esc(t.id)}">Sil</button></li>`;
+  }).join("") : `<li class="small" style="border:0;padding:0">Bu gün için iş yok. Aşağıdan ekleyebilirsiniz.</li>`;
+  /* yaklaşan: önümüzdeki 14 gün */
+  const up = [];
+  for (let i = 1; i <= 14; i++) {
+    const x = addDays(td, i), n = apptsOn(x).length;
+    tasksOn(x).filter(t => t.rep !== "gun" && !isDone(t, x)).forEach(t => up.push(`<li class="${t.kind === "tarih" || t.pri === "yuksek" ? "w-r" : "w-y"}"><div><strong>${esc(shortDay(x))} · ${esc(t.title)}</strong><small>${t.kind === "tarih" ? "Önemli tarih" : "İş"}${t.time ? " · " + esc(t.time) : ""} · ${i === 1 ? "yarın" : i + " gün sonra"}</small></div></li>`));
+    if (n) up.push(`<li class="w-g"><div><strong>${esc(shortDay(x))} · ${n} randevu</strong><small>${apptsOn(x).slice(0, 3).map(a => esc(a.time) + " " + esc(a.ad)).join(", ")}${n > 3 ? "…" : ""}</small></div></li>`);
+    if (closed.has(x) && n) up.push(`<li class="w-r"><div><strong>${esc(shortDay(x))} randevuya kapalı ama ${n} randevu var</strong><small>Randevular sekmesinden iptal edip hastalara haber verin.</small></div></li>`);
+  }
+  $("ag-up").innerHTML = up.length ? up.slice(0, 14).join("") : `<li class="small" style="border:0;padding:0">Önümüzdeki 14 günde iş, önemli tarih veya randevu yok.</li>`;
+  renderWarnings();
+}
+
+/* uyarılar: her zaman bugüne göre */
+function warnings() {
+  const td = today(), nm = nowMin(), w = [];
+  tasks.filter(t => !t.rep && !t.done && t.date < td && t.date >= addDays(td, -30)).forEach(t => w.push(["w-r", `Gecikmiş iş: ${t.title}`, `${shortDay(t.date)} tarihinde yapılacaktı.`]));
+  tasksOn(td).filter(t => t.time && !isDone(t, td) && toMin(t.time) < nm).forEach(t => w.push(["w-r", `Saati geçti: ${t.time} ${t.title}`, "Bitirdiyseniz yapılacaklardan işaretleyin."]));
+  [...apptsOn(td).map(a => ({ m: toMin(a.time), t: `${a.time} randevu: ${a.ad}`, s: a.clinicAd })), ...tasksOn(td).filter(t => t.time && !isDone(t, td)).map(t => ({ m: toMin(t.time), t: `${t.time} ${t.title}`, s: "İş" }))]
+    .filter(x => x.m >= nm && x.m - nm <= 30).forEach(x => w.push(["w-y", `${x.m - nm === 0 ? "Şimdi" : x.m - nm + " dk sonra"}: ${x.t}`, x.s]));
+  const pend = reqs.filter(r => r.date >= td).length;
+  if (pend) w.push(["w-y", `${pend} randevu talebi onay bekliyor`, "Bekleyen talepler sekmesinden onaylayın veya reddedin."]);
+  if (new Date().getHours() >= 12) { const rd = remindDay(), left = appts.filter(a => a.date === rd && !a.hatirlatma && waNum(a.tel)).length; if (left) w.push(["w-y", `${left} hatırlatma mesajı gönderilmedi`, `${shortDay(rd)} randevuları · Hatırlatmalar sekmesi`]); }
+  for (let i = 0; i <= 3; i++) { const x = addDays(td, i); tasksOn(x).filter(t => t.kind === "tarih" && !isDone(t, x)).forEach(t => w.push(["w-r", `${i === 0 ? "Bugün son gün" : i === 1 ? "Yarın son gün" : i + " gün kaldı"}: ${t.title}`, shortDay(x)])); }
+  for (let i = 0; i <= 14; i++) { const x = addDays(td, i), n = apptsOn(x).length; if (closed.has(x) && n) w.push(["w-r", `${shortDay(x)} kapalı ama ${n} randevu var`, "Hastalara haber verin."]); }
+  apptsOn(addDays(td, 1)).filter(a => a.katilim === "hayir").forEach(a => w.push(["w-y", `${a.ad} yarınki randevusuna gelmeyecek`, "Randevuyu iptal ederek saati boşaltabilirsiniz."]));
+  return w;
+}
+function renderWarnings() {
+  const w = warnings();
+  $("ag-warn").innerHTML = w.length ? w.map(([k, t, s]) => `<li class="${k}"><div><strong>${esc(t)}</strong><small>${esc(s)}</small></div></li>`).join("") : `<li class="w-g"><div><strong>Her şey yolunda</strong><small>Şu an uyarı yok.</small></div></li>`;
+}
+
+/* bildirimler: uygulama açıkken 15 dk kala ve 12:00 hatırlatması */
+const NK = "ajanda-bildirim";
+const notified = () => { try { return JSON.parse(localStorage.getItem(NK)) || {}; } catch { return {}; } };
+async function notify(key, title, body) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const n = notified(); if (n[key]) return; n[key] = Date.now();
+  for (const k in n) if (Date.now() - n[k] > 3 * 864e5) delete n[k];
+  try { localStorage.setItem(NK, JSON.stringify(n)); } catch {}
+  try { const r = await navigator.serviceWorker?.ready; if (r?.showNotification) { r.showNotification(title, { body, icon: "icon-192.png", tag: key }); return; } } catch {}
+  try { new Notification(title, { body, icon: "icon-192.png" }); } catch {}
+}
+function checkNotify() {
+  const td = today(), nm = nowMin();
+  apptsOn(td).forEach(a => { const m = toMin(a.time) - nm; if (m >= 0 && m <= 15) notify("a" + a.slotId, `${a.time} randevu`, `${a.ad} · ${a.clinicAd}`); });
+  tasksOn(td).filter(t => t.time && !isDone(t, td)).forEach(t => { const m = toMin(t.time) - nm; if (m >= 0 && m <= 15) notify("t" + t.id + td, `${t.time} ${t.title}`, t.not || "Ajanda hatırlatması"); });
+  if (new Date().getHours() >= 12) { const rd = remindDay(), left = appts.filter(a => a.date === rd && !a.hatirlatma && waNum(a.tel)).length; if (left) notify("h" + td, "Hatırlatma zamanı", `${left} hastaya "katılacak mısınız" mesajı gönderilmedi.`); }
+  for (let i = 0; i <= 1; i++) { const x = addDays(td, i); tasksOn(x).filter(t => t.kind === "tarih" && !isDone(t, x)).forEach(t => notify("d" + t.id + x + td, i ? "Yarın son gün" : "Bugün son gün", t.title)); }
+}
+function paintNotifBtn() {
+  const b = $("ag-notif");
+  if (!("Notification" in window)) { b.classList.add("hidden"); return; }
+  b.textContent = Notification.permission === "granted" ? "Bildirimler açık" : Notification.permission === "denied" ? "Bildirimler engelli" : "Bildirimleri aç";
+  b.disabled = Notification.permission !== "default";
+}
+$("ag-notif").onclick = async () => { try { await Notification.requestPermission(); } catch {} paintNotifBtn(); checkNotify(); };
+
+/* ekleme, işaretleme, silme */
+$("ag-prev").onclick = () => { ag.d = addDays(ag.d || today(), -1); renderAgenda(); };
+$("ag-next").onclick = () => { ag.d = addDays(ag.d || today(), 1); renderAgenda(); };
+$("ag-today").onclick = () => { ag.d = today(); renderAgenda(); };
+$("ag-addbox").addEventListener("toggle", () => { if ($("ag-addbox").open && !$("t_date").value) $("t_date").value = ag.d || today(); });
+$("ag-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const title = $("t_title").value.trim(), date = $("t_date").value;
+  if (title.length < 2) return $("t_msg").textContent = "Lütfen bir başlık yazın.";
+  if (!date) return $("t_msg").textContent = "Lütfen tarih seçin.";
+  $("t_ok").disabled = true;
+  try {
+    await addDoc(collection(db, "tasks"), { title: title.slice(0, 120), date, time: $("t_time").value || "", kind: $("t_kind").value, pri: $("t_pri").value, rep: $("t_rep").value, not: $("t_not").value.trim().slice(0, 300), done: false, doneDates: [], by: me?.email || "", at: serverTimestamp() });
+    $("t_msg").textContent = "Ajandaya eklendi."; $("t_title").value = ""; $("t_time").value = ""; $("t_not").value = ""; $("t_rep").value = ""; $("t_pri").value = "normal";
+    ag.d = date; renderAgenda();
+  } catch { $("t_msg").textContent = "Eklenemedi, tekrar deneyin."; }
+  finally { $("t_ok").disabled = false; }
+});
+document.addEventListener("change", async e => {
+  const id = e.target.dataset?.tk; if (!id) return;
+  const t = tasks.find(x => x.id === id); if (!t) return; const d = ag.d, on = e.target.checked;
+  try { await updateDoc(doc(db, "tasks", id), t.rep ? { doneDates: on ? arrayUnion(d) : arrayRemove(d) } : { done: on }); } catch { msg("Kaydedilemedi.", true); }
+});
+async function delTask(id, btn) {
+  if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = "Emin misiniz?"; setTimeout(() => { if (btn.isConnected) { btn.dataset.sure = ""; btn.textContent = "Sil"; } }, 3000); return; }
+  try { await deleteDoc(doc(db, "tasks", id)); } catch { msg("Silinemedi.", true); }
+}
+
 /* ---------- yöneticiler ---------- */
 function renderAdmins() {
   $("admn").textContent = admReqs.length; $("admn").classList.toggle("hidden", !admReqs.length);
@@ -639,6 +837,7 @@ document.addEventListener("click", e => {
   if (d.c) { st.c = d.c; st.t = null; renderGrid(); }
   else if (d.d) { st.d = d.d; st.t = null; renderDays(); renderSlots(); }
   else if (d.t) { st.t = d.t; amsg(""); renderSlots(); if (innerWidth < 860) $("addf").scrollIntoView({ behavior: "smooth" }); }
+  else if (d.td) delTask(d.td, b);
   else if (d.close) toggleDay(b, d.close);
   else if (d.aa) { b.disabled = true; approveAdmin(d.aa); }
   else if (d.ar) { b.disabled = true; deleteDoc(doc(db, "adminRequests", d.ar)).then(() => msg("Başvuru reddedildi.")).catch(() => msg("Reddedilemedi.", true)); }
@@ -649,7 +848,7 @@ document.addEventListener("click", e => {
   else if (d.kt) { const [i, v] = d.kt.split("|"); const a = appts.find(x => x.slotId === i); markAppt(i, { katilim: a?.katilim === v ? null : v }); }
   else if (d.tab) { document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === b)); document.querySelectorAll(".pane").forEach(p => p.classList.toggle("hidden", p.id !== "p-" + d.tab)); }
 });
-setInterval(() => { renderHats(); renderDays(); renderSlots(); }, 60000);
+setInterval(() => { renderHats(); renderDays(); renderSlots(); if (me && !$("panel").classList.contains("hidden")) { renderAgenda(); checkNotify(); } }, 60000);
 
 </script>
 </body>

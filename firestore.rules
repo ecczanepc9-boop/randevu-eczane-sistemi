@@ -57,6 +57,10 @@ service cloud.firestore {
       allow list, update, delete: if isAdmin();
     }
 
+    // Ajanda (işler ve önemli tarihler): yalnızca yönetici
+    match /tasks/{id} {
+      allow read, write: if isAdmin();
+    }
     // Onaylı randevular ve hasta listesi: yalnızca yönetici
     match /appts/{id} {
       allow read, write: if isAdmin();

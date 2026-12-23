@@ -67,6 +67,7 @@ Liste yalnızca yöneticiye görünür; hastaların hiçbiri başka birinin adı
 ---
 
 ## Günlük kullanım
+- **Ajanda:** Panelin en üstünde. Günün saatlik programı (randevular ve işler), yapılacaklar listesi, önümüzdeki 14 günün önemli tarihleri ve randevuları, uyarılar. **+ İş veya önemli tarih ekle** ile depo siparişi, SGK fatura teslimi gibi işleri saatli, öncelikli ve tekrarlı (her gün / hafta / ay) ekleyin. **Bildirimleri aç** derseniz uygulama açıkken randevu ve işlerden 15 dakika önce, son gün yaklaşan tarihlerde ve saat 12:00'de gönderilmemiş hatırlatmalar için telefon bildirimi gelir.
 - **Talepler:** Hastaların gönderdiği talepleri **Onayla / Reddet**. Onaylayınca saat herkese dolu görünür; isterseniz tek tıkla WhatsApp onay mesajı gönderirsiniz. Onaylanmayan talep randevuya dönüşmez.
 - **Hatırlatmalar:** Her gün 12:00'de açın; yarının (cumartesi günü pazartesinin) randevu sahiplerine **WhatsApp'ta hatırlat** ile "katılacak mısınız?" mesajı gönderin, gelen yanıta göre **Katılacak / Gelmeyecek** işaretleyin.
 - **Randevu ekle:** Telefonla veya yüz yüze alınan randevuları buradan ekleyin (yalnızca yönetici).
